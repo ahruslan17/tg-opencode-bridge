@@ -1,0 +1,26 @@
+[project]
+name = "tg-opencode-bridge"
+version = "0.1.0"
+description = "Telegram bridge for OpenCode: topics as sessions, streaming, images, and local voice transcription"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Ruslan" }]
+keywords = ["telegram", "opencode", "ai-agent", "aiogram", "whisper"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+  "aiogram>=3.22,<4",
+  "python-dotenv>=1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ahruslan17/tg-opencode-bridge"
+Repository = "https://github.com/ahruslan17/tg-opencode-bridge"
+Issues = "https://github.com/ahruslan17/tg-opencode-bridge/issues"
+
+[tool.uv]
+package = false

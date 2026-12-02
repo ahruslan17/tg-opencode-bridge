@@ -1,0 +1,18 @@
+[Unit]
+Description=Telegram OpenCode bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/tg-opencode-bridge
+EnvironmentFile=%h/tg-opencode-bridge/.env
+Environment=PATH=%h/.opencode/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/tg-opencode-bridge/.venv/bin/python -m bridge
+Restart=always
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target
