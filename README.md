@@ -287,7 +287,15 @@ mkdir -p ~/.config/systemd/user
 cp deploy/tg-opencode-bridge.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now tg-opencode-bridge
+systemctl --user status tg-opencode-bridge
 journalctl --user -u tg-opencode-bridge -f
+```
+
+Restart and stop:
+
+```sh
+systemctl --user restart tg-opencode-bridge
+systemctl --user stop tg-opencode-bridge
 ```
 
 Keep it running after you log out:

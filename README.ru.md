@@ -121,7 +121,15 @@ mkdir -p ~/.config/systemd/user
 cp deploy/tg-opencode-bridge.service ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now tg-opencode-bridge
+systemctl --user status tg-opencode-bridge
 journalctl --user -u tg-opencode-bridge -f
+```
+
+Перезапуск и остановка:
+
+```sh
+systemctl --user restart tg-opencode-bridge
+systemctl --user stop tg-opencode-bridge
 ```
 
 Чтобы сервис работал без активной сессии:
