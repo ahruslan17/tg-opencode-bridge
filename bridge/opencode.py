@@ -60,15 +60,26 @@ class OpenCodeClient:
                 return text
 
     async def create_session(
-        self, title: str, directory: str, model: dict | None = None
+        self,
+        title: str,
+        directory: str,
+        model: dict | None = None,
+        agent: str | None = None,
     ) -> dict:
         payload: dict = {"title": title, "location": {"directory": directory}}
         if model:
             payload["model"] = model
+        if agent:
+            payload["agent"] = agent
         data = await self._request("POST", "/api/session", payload)
         if not isinstance(data, dict) or "data" not in data:
             raise OpenCodeError(f"unexpected session response: {data!r}")
         return data["data"]
+
+    async def set_session_agent(self, session_id: str, agent: str) -> None:
+        await self._request(
+            "POST", f"/api/session/{session_id}/agent", {"agent": agent}
+        )
 
     async def set_session_model(self, session_id: str, model: dict) -> None:
         await self._request(

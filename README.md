@@ -91,7 +91,7 @@ OGG/Opus → 16 kHz WAV → [Voicium](https://github.com/ahruslan17/voicium) on 
 <td valign="top">
 
 **🎯 Model pinning**<br>
-Sessions use `opencode-go/deepseek-v4.1-flash` with `variant: max` by default; existing bindings are migrated on startup.
+Sessions use `opencode-go/deepseek-v4.1-flash` with `variant: max` and the `build` agent; existing bindings are migrated on startup.
 
 </td>
 <td valign="top">
@@ -132,6 +132,8 @@ flowchart LR
 
 The bridge can either **manage** its own `opencode serve` (it starts the server and reads the generated password from stdout) or **attach** to one you already run.
 
+Every session also receives your global `AGENTS.md` as an instruction entry, so the bot follows the same rules, skills, and project-memory conventions as your local OpenCode agent.
+
 ## 🚀 Quick start
 
 ### Requirements
@@ -169,6 +171,8 @@ ALLOWED_USER_IDS=123456789
 WORKSPACE_DIR=~/projects
 OPENCODE_MODEL=opencode-go/deepseek-v4.1-flash
 OPENCODE_VARIANT=max
+OPENCODE_AGENT=build
+AGENTS_MD_PATH=~/.config/opencode/AGENTS.md
 CAVEMAN_LEVEL=ultra
 ```
 
@@ -219,6 +223,8 @@ All settings come from `.env` (see [`.env.example`](.env.example)).
 |---|---|---|
 | `OPENCODE_MODEL` | `opencode-go/deepseek-v4.1-flash` | Model in `provider/model` form. |
 | `OPENCODE_VARIANT` | `max` | Reasoning variant: `low`, `high`, `max`. |
+| `OPENCODE_AGENT` | `build` | Agent id used for sessions. |
+| `AGENTS_MD_PATH` | `~/.config/opencode/AGENTS.md` | Instruction file attached to every session; empty disables. |
 | `CAVEMAN_LEVEL` | `ultra` | Reply style: `lite`, `full`, `ultra`, `off`. |
 | `WORKSPACE_DIR` | home directory | Session working directory. The agent can reach anything this OS user can. |
 | `OPENCODE_URL` | `http://127.0.0.1:4097` | Server URL in external mode. |

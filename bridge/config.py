@@ -40,6 +40,8 @@ class Config:
     opencode_cmd: str
     opencode_model: str
     opencode_variant: str
+    opencode_agent: str
+    agents_md_path: Path | None
     caveman_level: str
 
     workspace_dir: Path
@@ -96,6 +98,11 @@ def load_config() -> Config:
     if voicium_lib:
         voicium_lib = str(Path(voicium_lib).expanduser())
 
+    agents_md_raw = os.getenv(
+        "AGENTS_MD_PATH", "~/.config/opencode/AGENTS.md"
+    ).strip()
+    agents_md_path = Path(agents_md_raw).expanduser() if agents_md_raw else None
+
     return Config(
         bot_token=token,
         allowed_user_ids=ids,
@@ -110,6 +117,8 @@ def load_config() -> Config:
             "OPENCODE_MODEL", "opencode-go/deepseek-v4.1-flash"
         ).strip(),
         opencode_variant=os.getenv("OPENCODE_VARIANT", "max").strip(),
+        opencode_agent=os.getenv("OPENCODE_AGENT", "build").strip() or "build",
+        agents_md_path=agents_md_path,
         caveman_level=os.getenv("CAVEMAN_LEVEL", "ultra").strip().lower(),
         workspace_dir=workspace,
         db_path=db_path,

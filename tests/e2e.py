@@ -71,6 +71,8 @@ async def main() -> None:
             "OPENCODE_MANAGED": "1",
             "OPENCODE_PORT": str(free_port()),
             "OPENCODE_PASSWORD": "",
+            "OPENCODE_AGENT": "build",
+            "AGENTS_MD_PATH": str(ROOT / "tests" / "fixtures" / "AGENTS.md"),
             "STREAM_INTERVAL": "0.8",
             "VOICE_LANG": "en",
         }
@@ -101,12 +103,18 @@ async def main() -> None:
         assert model.get("providerID") == "opencode-go", model
         assert model.get("id") == "deepseek-v4.1-flash", model
         assert model.get("variant") == "max", model
+        assert info.get("agent") == "build", info
 
         entries = await bridge.client.list_instructions(binding.session_id)
         keys = [entry.get("key") for entry in entries]
         print("instructions:", keys)
         assert "telegram-plain" in keys
         assert "caveman-ultra" in keys
+        assert "agents-md" in keys
+        agents_md = next(
+            entry.get("value") for entry in entries if entry.get("key") == "agents-md"
+        )
+        assert "Test agent instructions" in str(agents_md)
 
         await fake.push(PRIVATE, USER, "/debug")
         for _ in range(60):

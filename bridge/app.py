@@ -121,10 +121,19 @@ class Bridge:
         self.model_ref = {"providerID": provider, "id": model_id}
         if config.opencode_variant:
             self.model_ref["variant"] = config.opencode_variant
+        self.agent = config.opencode_agent
         self.instructions = {"telegram-plain": PLAIN_TEXT_INSTRUCTION}
         caveman = caveman_instruction(config.caveman_level)
         if caveman:
             self.instructions["caveman-ultra"] = caveman
+        if config.agents_md_path is not None:
+            try:
+                content = config.agents_md_path.read_text(encoding="utf-8").strip()
+            except OSError as exc:
+                log.warning("cannot read AGENTS.md %s: %s", config.agents_md_path, exc)
+            else:
+                if content:
+                    self.instructions["agents-md"] = content
         self.voice = VoiceConfig(
             ffmpeg_cmd=config.ffmpeg_cmd,
             voicium_cmd=config.voicium_cmd,
@@ -213,7 +222,7 @@ class Bridge:
 
     async def _create_session(self, title: str) -> dict:
         session = await self.client.create_session(
-            title, str(self.config.workspace_dir), self.model_ref
+            title, str(self.config.workspace_dir), self.model_ref, self.agent
         )
         await self._apply_session_instruction(session["id"])
         return session
@@ -227,6 +236,10 @@ class Bridge:
 
     async def _apply_session_setup(self) -> None:
         for binding in self.db.list_all():
+            try:
+                await self.client.set_session_agent(binding.session_id, self.agent)
+            except Exception as exc:
+                log.warning("agent switch failed for %s: %s", binding.session_id, exc)
             try:
                 await self.client.set_session_model(binding.session_id, self.model_ref)
             except Exception as exc:
@@ -684,6 +697,8 @@ class Bridge:
             variant = model.get("variant")
             suffix = f" ({variant})" if variant else ""
             lines.append(f"Модель: {model.get('providerID')}/{model.get('id')}{suffix}")
+        if info.get("agent"):
+            lines.append(f"Агент: {info['agent']}")
         if info.get("outcome"):
             lines.append(f"Итог: {info['outcome']}")
         cost = info.get("cost")

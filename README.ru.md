@@ -38,10 +38,14 @@ ALLOWED_USER_IDS=123456789
 WORKSPACE_DIR=~/projects
 OPENCODE_MODEL=opencode-go/deepseek-v4.1-flash
 OPENCODE_VARIANT=max
+OPENCODE_AGENT=build
+AGENTS_MD_PATH=~/.config/opencode/AGENTS.md
 CAVEMAN_LEVEL=ultra
 ```
 
-Модель задаётся в формате `provider/model`. По умолчанию бот использует `opencode-go/deepseek-v4.1-flash` с вариантом `max` по подписке OpenCode Go. При старте модель и стиль применяются и к уже созданным сессиям, `/status` показывает фактическую модель и вариант.
+Модель задаётся в формате `provider/model`. По умолчанию бот использует `opencode-go/deepseek-v4.1-flash` с вариантом `max` по подписке OpenCode Go, агент `build`. При старте модель, агент и стиль применяются и к уже созданным сессиям, `/status` показывает фактическую модель и вариант.
+
+Бот читает `~/.config/opencode/AGENTS.md` и прикрепляет его к каждой сессии. Поэтому правила, скиллы и память проекта те же, что у локального агента OpenCode. Путь задаётся `AGENTS_MD_PATH`.
 
 Стиль по умолчанию — caveman ultra: максимум 3 предложения или 60 слов, без списков без прямой просьбы. Пошаговые планы остаются явными. `CAVEMAN_LEVEL=off` отключает сжатие.
 
