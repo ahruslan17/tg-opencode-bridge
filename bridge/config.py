@@ -39,6 +39,8 @@ class Config:
     opencode_port: int
     opencode_cmd: str
     opencode_model: str
+    opencode_variant: str
+    caveman_level: str
 
     workspace_dir: Path
     db_path: Path
@@ -107,6 +109,8 @@ def load_config() -> Config:
         opencode_model=os.getenv(
             "OPENCODE_MODEL", "opencode-go/deepseek-v4.1-flash"
         ).strip(),
+        opencode_variant=os.getenv("OPENCODE_VARIANT", "max").strip(),
+        caveman_level=os.getenv("CAVEMAN_LEVEL", "ultra").strip().lower(),
         workspace_dir=workspace,
         db_path=db_path,
         stream_interval=_float("STREAM_INTERVAL", 1.2),

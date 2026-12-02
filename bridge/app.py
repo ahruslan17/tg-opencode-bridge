@@ -33,12 +33,31 @@ from .voice import VoiceConfig, transcribe_voice
 log = logging.getLogger(__name__)
 
 MAX_MESSAGE = 3800
-INSTRUCTION_KEY = "telegram-plain"
 PLAIN_TEXT_INSTRUCTION = (
     "Ты отвечаешь в Telegram. Формат ответа — обычный текст, без Markdown. "
     "Не используй **, __, одиночные * для выделения, #, |, обратные кавычки, "
     "``` и HTML. Списки оформляй через «•» или «1.». Ссылки давай текстом и URL."
 )
+CAVEMAN_ULTRA_INSTRUCTION = (
+    "Всегда отвечай в caveman ultra. Обязательный формат: максимум 3 предложения "
+    "или 60 слов, если пользователь не просит подробнее или список. Без вступлений, "
+    "извинений, повторов, таблиц, эмодзи и самоописания стиля. Один факт один раз. "
+    "Рубленые фразы; союзы убирай, если смысл ясен. Технические термины, код, имена "
+    "функций, API, команды и ошибки не менять. Списки только по прямой просьбе. "
+    "Для безопасности, необратимых действий и порядка шагов сначала дай ясное "
+    "короткое предупреждение, затем снова caveman ultra. Код, коммиты и PR пиши нормально."
+)
+
+
+def caveman_instruction(level: str) -> str | None:
+    if level == "off":
+        return None
+    if level == "ultra":
+        return CAVEMAN_ULTRA_INSTRUCTION
+    return (
+        f"Всегда отвечай в caveman {level}. Без филлеров, вежливости и хеджирования. "
+        "Технические термины, код и ошибки не менять."
+    )
 
 _CODE_FENCE = re.compile(r"```[^\n]*\n?")
 _HEADING = re.compile(r"(?m)^#{1,6}\s+", re.MULTILINE)
@@ -99,6 +118,12 @@ class Bridge:
                 "for example opencode-go/deepseek-v4.1-flash"
             )
         self.model_ref = {"providerID": provider, "id": model_id}
+        if config.opencode_variant:
+            self.model_ref["variant"] = config.opencode_variant
+        self.instructions = {"telegram-plain": PLAIN_TEXT_INSTRUCTION}
+        caveman = caveman_instruction(config.caveman_level)
+        if caveman:
+            self.instructions["caveman-ultra"] = caveman
         self.voice = VoiceConfig(
             ffmpeg_cmd=config.ffmpeg_cmd,
             voicium_cmd=config.voicium_cmd,
@@ -193,12 +218,11 @@ class Bridge:
         return session
 
     async def _apply_session_instruction(self, session_id: str) -> None:
-        try:
-            await self.client.set_instruction(
-                session_id, INSTRUCTION_KEY, PLAIN_TEXT_INSTRUCTION
-            )
-        except Exception as exc:
-            log.warning("instruction failed for %s: %s", session_id, exc)
+        for key, value in self.instructions.items():
+            try:
+                await self.client.set_instruction(session_id, key, value)
+            except Exception as exc:
+                log.warning("instruction %s failed for %s: %s", key, session_id, exc)
 
     async def _apply_session_setup(self) -> None:
         for binding in self.db.list_all():
@@ -656,7 +680,9 @@ class Bridge:
         ]
         model = info.get("model") or {}
         if model:
-            lines.append(f"Модель: {model.get('providerID')}/{model.get('id')}")
+            variant = model.get("variant")
+            suffix = f" ({variant})" if variant else ""
+            lines.append(f"Модель: {model.get('providerID')}/{model.get('id')}{suffix}")
         if info.get("outcome"):
             lines.append(f"Итог: {info['outcome']}")
         cost = info.get("cost")

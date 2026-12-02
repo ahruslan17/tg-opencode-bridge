@@ -100,10 +100,13 @@ async def main() -> None:
         print(f"model: {model.get('providerID')}/{model.get('id')}")
         assert model.get("providerID") == "opencode-go", model
         assert model.get("id") == "deepseek-v4.1-flash", model
+        assert model.get("variant") == "max", model
 
         entries = await bridge.client.list_instructions(binding.session_id)
-        print("instructions:", [entry.get("key") for entry in entries])
-        assert any(entry.get("key") == "telegram-plain" for entry in entries)
+        keys = [entry.get("key") for entry in entries]
+        print("instructions:", keys)
+        assert "telegram-plain" in keys
+        assert "caveman-ultra" in keys
 
         await fake.push(PRIVATE, USER, "/debug")
         for _ in range(60):

@@ -91,13 +91,27 @@ OGG/Opus → 16 kHz WAV → [Voicium](https://github.com/ahruslan17/voicium) on 
 <td valign="top">
 
 **🎯 Model pinning**<br>
-Sessions are created with an explicit model (default `opencode-go/deepseek-v4.1-flash`); existing bindings are migrated on startup.
+Sessions use `opencode-go/deepseek-v4.1-flash` with `variant: max` by default; existing bindings are migrated on startup.
 
 </td>
 <td valign="top">
 
 **💾 Durable bindings**<br>
 Chat/topic → session mappings live in SQLite and survive restarts. Sessions are shared with your local OpenCode, so you can resume any of them in the TUI.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**🪨 Caveman ultra by default**<br>
+A hard session instruction caps replies at 3 sentences or 60 words, removes filler, and suppresses lists unless you ask. `CAVEMAN_LEVEL=off` turns it off.
+
+</td>
+<td valign="top">
+
+**🧱 Plain text output**<br>
+No Markdown in replies. The bridge also strips bold markers, headings, fences, and links before delivery.
 
 </td>
 </tr>
@@ -154,6 +168,8 @@ TELEGRAM_BOT_TOKEN=123456:replace-me
 ALLOWED_USER_IDS=123456789
 WORKSPACE_DIR=~/projects
 OPENCODE_MODEL=opencode-go/deepseek-v4.1-flash
+OPENCODE_VARIANT=max
+CAVEMAN_LEVEL=ultra
 ```
 
 ### 3 · Run
@@ -202,6 +218,8 @@ All settings come from `.env` (see [`.env.example`](.env.example)).
 | Variable | Default | Purpose |
 |---|---|---|
 | `OPENCODE_MODEL` | `opencode-go/deepseek-v4.1-flash` | Model in `provider/model` form. |
+| `OPENCODE_VARIANT` | `max` | Reasoning variant: `low`, `high`, `max`. |
+| `CAVEMAN_LEVEL` | `ultra` | Reply style: `lite`, `full`, `ultra`, `off`. |
 | `WORKSPACE_DIR` | home directory | Session working directory. The agent can reach anything this OS user can. |
 | `OPENCODE_URL` | `http://127.0.0.1:4097` | Server URL in external mode. |
 | `OPENCODE_PASSWORD` | — | Server password. Empty → managed mode. |
