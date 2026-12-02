@@ -105,7 +105,7 @@ Chat/topic → session mappings live in SQLite and survive restarts. Sessions ar
 <td valign="top">
 
 **🪨 Caveman ultra by default**<br>
-A hard session instruction caps replies at 3 sentences or 60 words, removes filler, and suppresses lists unless you ask. `CAVEMAN_LEVEL=off` turns it off.
+A hard session instruction caps replies at 3 sentences or 60 words, removes filler, and suppresses lists unless you ask. Step-by-step plans stay explicit. `CAVEMAN_LEVEL=off` turns it off.
 
 </td>
 <td valign="top">
